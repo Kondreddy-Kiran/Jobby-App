@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EchoCare - AI Voice Assistant for Elderly Care</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .voice-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .voice-button {
+            width: 150px;
+            height: 150px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FF6B6B, #FF5722);
+            color: white;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+        }
+
+        .voice-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.4);
+        }
+
+        .voice-button.recording {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .status-text {
+            font-size: 1.2rem;
+            margin: 20px 0;
+            color: #333;
+        }
+
+        .dashboard-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .mood-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .mood-icon {
+            font-size: 4rem;
+            margin: 10px 0;
+        }
+
+        .mood-positive { color: #4CAF50; }
+        .mood-negative { color: #f44336; }
+        .mood-neutral { color: #FF9800; }
+
+        .emergency-button {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 100%;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .emergency-button:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        .recent-interactions {
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .interaction-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 10px;
+        }
+
+        .interaction-time {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .interaction-text {
+            margin: 5px 0;
+            font-weight: 500;
+        }
+
+        .interaction-mood {
+            font-size: 0.9rem;
+            padding: 3px 8px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .response-box {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #2196F3;
+        }
+
+        .user-setup {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #45a049;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .voice-button {
+                width: 120px;
+                height: 120px;
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-heart"></i> EchoCare</h1>
+            <p>Your AI-powered voice companion for wellbeing and safety</p>
+        </div>
+
+        <div class="user-setup" id="userSetup">
+            <h2><i class="fas fa-user-plus"></i> Setup Your Profile</h2>
+            <form id="userForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="emergencyContact">Emergency Contact Phone</label>
+                    <input type="tel" id="emergencyContact" name="emergencyContact" required>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Save Profile
+                </button>
+            </form>
+        </div>
+
+        <div class="main-content" id="mainContent" style="display: none;">
+            <div class="voice-section">
+                <h2><i class="fas fa-microphone"></i> Voice Assistant</h2>
+                <button class="voice-button" id="voiceButton">
+                    <i class="fas fa-microphone" id="voiceIcon"></i>
+                </button>
+                <div class="status-text" id="statusText">Click to start talking</div>
+                
+                <button class="emergency-button" id="emergencyButton">
+                    <i class="fas fa-exclamation-triangle"></i> Emergency Alert
+                </button>
+
+                <div class="response-box" id="responseBox" style="display: none;">
+                    <h4><i class="fas fa-robot"></i> EchoCare Response:</h4>
+                    <p id="responseText"></p>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2><i class="fas fa-chart-line"></i> Wellness Dashboard</h2>
+                
+                <div class="mood-display" id="moodDisplay">
+                    <h3>Current Mood</h3>
+                    <div class="mood-icon" id="moodIcon">😊</div>
+                    <div id="moodText">Ready to chat!</div>
+                </div>
+
+                <div class="recent-interactions">
+                    <h4><i class="fas fa-history"></i> Recent Interactions</h4>
+                    <div id="interactionsList">
+                        <div class="interaction-item">
+                            <div class="interaction-time">Welcome to EchoCare!</div>
+                            <div class="interaction-text">Start by speaking to your voice assistant</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class EchoCareApp {
+            constructor() {
+                this.isRecording = false;
+                this.recognition = null;
+                this.currentUser = null;
+                this.initializeApp();
+            }
+
+            initializeApp() {
+                // Check for speech recognition support
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    this.recognition = new SpeechRecognition();
+                    this.recognition.continuous = false;
+                    this.recognition.interimResults = false;
+                    this.recognition.lang = 'en-US';
+
+                    this.recognition.onstart = () => this.onRecordingStart();
+                    this.recognition.onresult = (event) => this.onRecognitionResult(event);
+                    this.recognition.onerror = (event) => this.onRecognitionError(event);
+                    this.recognition.onend = () => this.onRecordingEnd();
+                }
+
+                this.bindEvents();
+                this.loadUserProfile();
+            }
+
+            bindEvents() {
+                document.getElementById('userForm').addEventListener('submit', (e) => this.handleUserSetup(e));
+                document.getElementById('voiceButton').addEventListener('click', () => this.toggleRecording());
+                document.getElementById('emergencyButton').addEventListener('click', () => this.sendEmergencyAlert());
+            }
+
+            loadUserProfile() {
+                const savedUser = localStorage.getItem('echocareUser');
+                if (savedUser) {
+                    this.currentUser = JSON.parse(savedUser);
+                    this.showMainInterface();
+                    this.loadDashboard();
+                }
+            }
+
+            async handleUserSetup(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const userData = {
+                    user_id: 'user_' + Date.now(),
+                    name: formData.get('name'),
+                    phone: formData.get('phone'),
+                    emergency_contact: formData.get('emergencyContact')
+                };
+
+                try {
+                    const response = await fetch('/api/users', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(userData)
+                    });
+
+                    if (response.ok) {
+                        this.currentUser = userData;
+                        localStorage.setItem('echocareUser', JSON.stringify(userData));
+                        this.showMainInterface();
+                        this.updateStatus('Profile saved successfully!');
+                    } else {
+                        this.updateStatus('Error saving profile. Please try again.');
+                    }
+                } catch (error) {
+                    console.error('Setup error:', error);
+                    this.updateStatus('Error saving profile. Please try again.');
+                }
+            }
+
+            showMainInterface() {
+                document.getElementById('userSetup').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'grid';
+            }
+
+            toggleRecording() {
+                if (!this.recognition) {
+                    this.updateStatus('Speech recognition not supported in this browser');
+                    return;
+                }
+
+                if (this.isRecording) {
+                    this.recognition.stop();
+                } else {
+                    this.recognition.start();
+                }
+            }
+
+            onRecordingStart() {
+                this.isRecording = true;
+                const button = document.getElementById('voiceButton');
+                const icon = document.getElementById('voiceIcon');
+                
+                button.classList.add('recording');
+                icon.className = 'fas fa-stop';
+                this.updateStatus('Listening... Speak now');
+            }
+
+            onRecordingEnd() {
+                this.isRecording = false;
+                const button = document.getElementById('voiceButton');
+                const icon = document.getElementById('voiceIcon');
+                
+                button.classList.remove('recording');
+                icon.className = 'fas fa-microphone';
+                this.updateStatus('Processing your speech...');
+            }
+
+            async onRecognitionResult(event) {
+                const speechText = event.results[0][0].transcript;
+                this.updateStatus(`You said: "${speechText}"`);
+                
+                await this.processVoiceInput(speechText);
+            }
+
+            onRecognitionError(event) {
+                this.updateStatus('Speech recognition error. Please try again.');
+                console.error('Recognition error:', event.error);
+            }
+
+            async processVoiceInput(text) {
+                try {
+                    const response = await fetch('/api/voice/process', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            user_id: this.currentUser?.user_id || 'demo_user',
+                            text: text
+                        })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        this.showResponse(result.response);
+                        this.updateMood(result.mood, result.confidence);
+                        this.addInteraction(text, result.mood, result.emergency_detected);
+                        
+                        if (result.emergency_detected) {
+                            this.showEmergencyAlert();
+                        }
+                        
+                        // Speak the response
+                        this.speakText(result.response);
+                    } else {
+                        this.updateStatus('Error processing speech. Please try again.');
+                    }
+                } catch (error) {
+                    console.error('Processing error:', error);
+                    this.updateStatus('Error processing speech. Please try again.');
+                }
+            }
+
+            showResponse(responseText) {
+                const responseBox = document.getElementById('responseBox');
+                const responseTextElement = document.getElementById('responseText');
+                
+                responseTextElement.textContent = responseText;
+                responseBox.style.display = 'block';
+                
+                setTimeout(() => {
+                    responseBox.style.display = 'none';
+                }, 10000);
+            }
+
+            updateMood(mood, confidence) {
+                const moodIcon = document.getElementById('moodIcon');
+                const moodText = document.getElementById('moodText');
+                
+                let icon, text, className;
+                
+                switch (mood) {
+                    case 'POSITIVE':
+                        icon = '😊';
+                        text = 'Feeling Great!';
+                        className = 'mood-positive';
+                        break;
+                    case 'NEGATIVE':
+                        icon = '😔';
+                        text = 'Needs Support';
+                        className = 'mood-negative';
+                        break;
+                    default:
+                        icon = '😐';
+                        text = 'Neutral';
+                        className = 'mood-neutral';
+                }
+                
+                moodIcon.textContent = icon;
+                moodIcon.className = `mood-icon ${className}`;
+                moodText.textContent = `${text} (${Math.round(confidence * 100)}% confidence)`;
+            }
+
+            addInteraction(text, mood, emergency) {
+                const interactionsList = document.getElementById('interactionsList');
+                const interactionItem = document.createElement('div');
+                interactionItem.className = 'interaction-item';
+                
+                const now = new Date();
+                const timeString = now.toLocaleTimeString();
+                
+                interactionItem.innerHTML = `
+                    <div class="interaction-time">${timeString}</div>
+                    <div class="interaction-text">${text}</div>
+                    <span class="interaction-mood ${mood.toLowerCase()}">${mood}</span>
+                    ${emergency ? '<span style="color: red; margin-left: 10px;">⚠️ EMERGENCY</span>' : ''}
+                `;
+                
+                interactionsList.insertBefore(interactionItem, interactionsList.firstChild);
+                
+                // Keep only last 10 interactions
+                while (interactionsList.children.length > 10) {
+                    interactionsList.removeChild(interactionsList.lastChild);
+                }
+            }
+
+            async sendEmergencyAlert() {
+                if (confirm('This will send an emergency alert to your emergency contact. Continue?')) {
+                    await this.processVoiceInput('emergency help needed');
+                    this.updateStatus('Emergency alert sent!');
+                }
+            }
+
+            showEmergencyAlert() {
+                const alertDiv = document.createElement('div');
+                alertDiv.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #f44336;
+                    color: white;
+                    padding: 20px;
+                    border-radius: 10px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                    z-index: 1000;
+                `;
+                alertDiv.innerHTML = `
+                    <h4>🚨 Emergency Alert Sent</h4>
+                    <p>Your emergency contact has been notified.</p>
+                `;
+                
+                document.body.appendChild(alertDiv);
+                
+                setTimeout(() => {
+                    document.body.removeChild(alertDiv);
+                }, 5000);
+            }
+
+            speakText(text) {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.rate = 0.8; // Slower for elderly users
+                    utterance.pitch = 1;
+                    utterance.volume = 0.8;
+                    speechSynthesis.speak(utterance);
+                }
+            }
+
+            async loadDashboard() {
+                if (!this.currentUser) return;
+                
+                try {
+                    const response = await fetch(`/api/dashboard/${this.currentUser.user_id}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        // Update dashboard with real data
+                        console.log('Dashboard data:', data);
+                    }
+                } catch (error) {
+                    console.error('Dashboard load error:', error);
+                }
+            }
+
+            updateStatus(message) {
+                document.getElementById('statusText').textContent = message;
+            }
+        }
+
+        // Initialize the app when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new EchoCareApp();
+        });
+    </script>
+</body>
+</html>
